@@ -1,17 +1,3 @@
-/**
- * server.js — Development Server
- * ─────────────────────────────────────────────────────────
- * Serves the HTML template for preview and provides
- * an API endpoint to test PDF generation.
- *
- * Endpoints:
- *   GET  /              → HTML preview with sample data injected
- *   GET  /raw           → Raw HTML template (no data injected)
- *   POST /api/render    → Generate PDF from JSON body
- *   GET  /api/test-pdf  → Generate PDF with sample data
- * ─────────────────────────────────────────────────────────
- */
-
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -20,16 +6,13 @@ const { renderIEP, loadTemplate, injectData, injectPageNumbers } = require('./re
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Parse JSON bodies up to 4MB
 app.use(express.json({ limit: '4mb' }));
 
-// ─── Load sample data ────────────────────────────────────
 function getSampleData() {
   const dataPath = path.join(__dirname, 'sampleData.json');
   return JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
 }
 
-// ─── GET / — Preview HTML with sample data ───────────────
 app.get('/', (req, res) => {
   try {
     let html = loadTemplate();
@@ -43,7 +26,6 @@ app.get('/', (req, res) => {
   }
 });
 
-// ─── GET /raw — Raw template without injection ───────────
 app.get('/raw', (req, res) => {
   try {
     const html = loadTemplate();
@@ -54,7 +36,6 @@ app.get('/raw', (req, res) => {
   }
 });
 
-// ─── POST /api/render — Generate PDF from JSON ──────────
 app.post('/api/render', async (req, res) => {
   try {
     const data = req.body;
@@ -80,7 +61,6 @@ app.post('/api/render', async (req, res) => {
   }
 });
 
-// ─── GET /api/test-pdf — Generate test PDF with sample data ─
 app.get('/api/test-pdf', async (req, res) => {
   try {
     const data = getSampleData();
@@ -99,10 +79,8 @@ app.get('/api/test-pdf', async (req, res) => {
   }
 });
 
-// ─── Serve static files (for any assets) ─────────────────
 app.use(express.static(__dirname));
 
-// ─── Start server ────────────────────────────────────────
 app.listen(PORT, () => {
   console.log('');
   console.log('╔═══════════════════════════════════════════════════╗');
